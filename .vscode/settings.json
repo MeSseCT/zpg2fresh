@@ -1,0 +1,32 @@
+{
+    "files.associations": {
+        "__config": "cpp",
+        "__hash_table": "cpp",
+        "__locale": "cpp",
+        "deque": "cpp",
+        "fstream": "cpp",
+        "map": "cpp",
+        "queue": "cpp",
+        "string": "cpp",
+        "variant": "cpp",
+        "string_view": "cpp",
+        "forward_list": "cpp",
+        "bitset": "cpp",
+        "charconv": "cpp",
+        "chrono": "cpp",
+        "compare": "cpp",
+        "algorithm": "cpp",
+        "random": "cpp",
+        "format": "cpp",
+        "functional": "cpp",
+        "istream": "cpp",
+        "limits": "cpp",
+        "mutex": "cpp",
+        "numeric": "cpp",
+        "ostream": "cpp",
+        "sstream": "cpp",
+        "cmath": "cpp",
+        "tuple": "cpp",
+        "type_traits": "cpp"
+    }
+}

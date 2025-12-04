@@ -1,0 +1,4 @@
+Projektivny priestor sa pouziva, lebo umoznuje vyjadrit perspektivnu projekciu ako linearnu transformaciu v homogennych suradniciach.
+Body v nekonecne spajaju paralelne priamky, cim vznikaju miznuce body a prirodzene skracovanie s hlbkou.
+Afine aj perspektivne transformacie vieme spojit do jednej 4x4 matice a vykonavat efektivne na GPU.
+Projektivny priestor podporuje perspektivne spravnu interpolaciu atributov a zjednodusuje orez aj rasterizaciu po deleni w.

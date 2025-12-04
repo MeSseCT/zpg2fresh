@@ -1,0 +1,23 @@
+# Build output
+build/
+bin/
+obj/
+out/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Visual Studio
+*.vcxproj.user
+*.pdb
+*.ilk
+*.log
+*.obj
+*.exe
+
+# Code::Blocks
+*.layout
+*.depend
+
