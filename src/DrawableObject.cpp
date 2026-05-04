@@ -44,16 +44,10 @@ void DrawableObject::draw(const glm::mat4& V, const glm::mat4& P) {
     shader_->send("projectionMatrix", P);
 
     shader_->send("objectColor", color_);
-    // per-object material coefficients (struct used by blinn_ml.frag)
     shader_->send("material.ra", material_.ra);
     shader_->send("material.rd", material_.rd);
     shader_->send("material.rs", material_.rs);
     shader_->send("material.h",  material_.h);
-    // legacy/fallback names (some shaders may still expect flat uniforms)
-    shader_->send("mat_ra", material_.ra);
-    shader_->send("mat_rd", material_.rd);
-    shader_->send("mat_rs", material_.rs);
-    shader_->send("mat_h",  material_.h);
 
     int uFromNormal = (mode_ == ColorMode::NormalToColor) ? 1 : 0;
     shader_->send("uColorFromNormal", uFromNormal);

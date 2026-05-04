@@ -11,7 +11,7 @@ public:
     void setControlPoints(const std::vector<glm::vec3>& pts) { points_ = pts; }
     const std::vector<glm::vec3>& controlPoints() const { return points_; }
 
-    // nummber of cubic segments - needs 4 + 3*(n-1) control points
+    // n cubic segments - needs 4 + 3*(n-1) control points
     size_t segmentCount() const { return (points_.size() >= 4) ? (points_.size() - 1) / 3 : 0; }
     bool valid() const { return segmentCount() > 0; }
 

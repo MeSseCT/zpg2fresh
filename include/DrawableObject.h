@@ -21,7 +21,6 @@ public:
     void clearTexture();
     void setUVScale(float s) { uvScale_ = s; }
 
-    // picking support (stencil ID 0-255)
     void setID(unsigned int id) { id_ = static_cast<unsigned int>(id & 0xFFu); }
     unsigned int id() const { return id_; }
     void setPickable(bool p) { pickable_ = p; }
@@ -37,10 +36,8 @@ public:
     int textureUnit() const { return textureUnit_; }
     float uvScale() const { return uvScale_; }
 
-    // composed local model matrix from applied transforms
     glm::mat4 composedMatrix() const;
 
-    // mterial control
     void setMaterial(const Material& m) { material_ = m; }
     const Material& material() const { return material_; }
 
@@ -55,8 +52,8 @@ private:
     GLuint textureId_ = 0;
     int textureUnit_ = 0;
     bool textured_ = false;
-    float uvScale_ = 1.0f; // tiling for textured objects
-    Material material_{};  // Blinn-Phong coefficients per object
-    unsigned int id_ = 0;  // 0 = background, >0 object IDs for stencil picking
-    bool pickable_ = true; // can be selected via picking
+    float uvScale_ = 1.0f; 
+    Material material_{};  
+    unsigned int id_ = 0;  
+    bool pickable_ = true; 
 };

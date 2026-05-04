@@ -18,7 +18,6 @@ Scene::~Scene() {
 void Scene::addObject(DrawableObject* object) {
     objects_.push_back(object);
 }
-// main scene; derived scenes may override specifics but still call this render
 void Scene::render() {
     const glm::mat4 V = camera_.viewMatrix();
     const glm::mat4 P = camera_.projectionMatrix();
@@ -27,7 +26,6 @@ void Scene::render() {
     glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
     glStencilMask(0xFF);
 
-    // using vector index+1 as stencil id for stable mapping. non-pickable -- id 0.
     for (size_t i = 0; i < objects_.size(); ++i) {
         auto* o = objects_[i];
         if (!o) continue;

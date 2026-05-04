@@ -23,9 +23,7 @@
 
 namespace {
 const glm::vec3 kDirDirection = glm::normalize(glm::vec3(-0.25f, -1.0f, -0.12f));
-// night - dim, cool directional ligh
 const glm::vec3 kDirColor     = glm::vec3(0.52f, 0.36f, 0.50f) * 0.06f;
-// moving skylight off the center
 const glm::vec3 kSkyLightPos  = glm::vec3(-10.0f, 12.0f, -6.0f);
 }
 
@@ -82,10 +80,9 @@ void ForestSceneController::buildGround() {
         ground_->setTexture(config_.grassTexture);
         ground_->setUVScale(24.0f); // 
     } else {
-        fprintf(stderr, "ForestScene: grass texture invalid (id=%u)\n", config_.grassTexture);
+        fprintf(stderr, "Les scene grass texture invalid\n", config_.grassTexture);
     }
-    // material
-    ground_->setMaterial(Material{1.0f, 1.0f, 0.15f, 24.0f});
+    ground_->setMaterial(Material{1.0f, 1.0f, 0.15f, 64.0f});
     config_.scene->addObject(ground_);
 }
 
@@ -145,14 +142,15 @@ void ForestSceneController::placeCharacters() {
         } else if (texture != 0) {
             fprintf(stderr, "ForestScene: texture id %u invalid for character\n", texture);
         }
+        character->setMaterial(Material{1.0f, 1.0f, 1.0f, 32.0f});
         characters_.push_back(character);
         config_.scene->addObject(character);
     };
 
-    createCharacter(config_.shrekModel,  config_.shrekTexture,  {-8.0f, 0.0f, -6.0f}, glm::vec3(0.45f), glm::pi<float>() / 4.0f, glm::vec3(1.0f));
-    createCharacter(config_.fionaModel,  config_.fionaTexture,  {-5.5f, 0.0f, -5.0f}, glm::vec3(0.45f), glm::pi<float>() / 3.0f, glm::vec3(1.0f));
-    createCharacter(config_.toiletModel, config_.toiletTexture, {-10.0f, 0.0f, -9.5f}, glm::vec3(0.9f), glm::pi<float>() / 6.0f, glm::vec3(1.0f));
-    createCharacter(config_.monkModel, config_.monkTexture, {-2.0f, 0.0f, -4.5f}, glm::vec3(0.65f), glm::pi<float>() / 3.0f, glm::vec3(1.0f));
+    createCharacter(config_.shrekModel,  config_.shrekTexture,  {-8.0f, 0.0f, -6.0f}, glm::vec3(0.45f), glm::radians(45.0f), glm::vec3(1.0f));
+    createCharacter(config_.fionaModel,  config_.fionaTexture,  {-5.5f, 0.0f, -5.0f}, glm::vec3(0.45f), glm::radians(60.0f), glm::vec3(1.0f));
+    createCharacter(config_.toiletModel, config_.toiletTexture, {-10.0f, 0.0f, -9.5f}, glm::vec3(0.9f), glm::radians(30.0f), glm::vec3(1.0f));
+    createCharacter(config_.monkModel, config_.monkTexture, {-2.0f, 0.0f, -4.5f}, glm::vec3(0.65f), glm::radians(60.0f), glm::vec3(1.0f)); 
 
 }   
 
@@ -234,7 +232,7 @@ void ForestSceneController::uploadForestLighting(bool flashlightOn) {
         const int idx = fireflyCount;
         const glm::vec3 skyPos = config_.sharedLight ? config_.sharedLight->position() : kSkyLightPos;
         pointPos[idx]   = skyPos;
-        // Moon/sky light: dimmer and smaller area
+
         pointColor[idx] = glm::vec3(0.85f, 0.85f, 1.0f) * 0.8f;
         pointAtten[idx] = glm::vec3(1.0f, 0.6f, 0.30f);
     }
@@ -243,8 +241,8 @@ void ForestSceneController::uploadForestLighting(bool flashlightOn) {
     const glm::mat4 proj = cam->projectionMatrix();
     const glm::vec3 spotPos = cam->position();
     const glm::vec3 spotDir = CamForwardFromView(view);
-    const glm::vec2 spotCut = glm::vec2(std::cos(glm::radians(9.0f)),
-                                        std::cos(glm::radians(13.0f)));
+    const glm::vec2 spotCut = glm::vec2(std::cos(glm::radians(15.0f)),
+                                        std::cos(glm::radians(18.0f)));
     const glm::vec3 spotColor = glm::vec3(1.0f, 0.98f, 0.92f);
     const glm::vec3 spotAtt   = glm::vec3(1.0f, 0.06f, 0.02f);
 
@@ -255,7 +253,6 @@ void ForestSceneController::uploadForestLighting(bool flashlightOn) {
         shader->send("viewPosition", eye);
         shader->send("ambientColor", glm::vec3(0.120f, 0.1230f, 0.128f));
 
-        // directional light
         shader->send("dirLight.direction", kDirDirection);
         shader->send("dirLight.color", kDirColor);
 

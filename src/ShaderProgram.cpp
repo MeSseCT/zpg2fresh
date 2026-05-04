@@ -22,7 +22,6 @@ bool ShaderProgram::loadFromFiles(const char* vertexPath, const char* fragmentPa
     if (programId_) glDeleteProgram(programId_);
     programId_ = pid;
 
-    // refresh cached locations since program changed
     fetchCommonUniforms();
     return true;
 }
@@ -131,7 +130,6 @@ void ShaderProgram::updateAllLights() {
 
 void ShaderProgram::notify() {
     use();
-    // use cached locations to avoid extra lookups
     if (camera_) {
         if (locView_    != -1) glUniformMatrix4fv(locView_,    1, GL_FALSE, glm::value_ptr(camera_->viewMatrix()));
         if (locProj_    != -1) glUniformMatrix4fv(locProj_,    1, GL_FALSE, glm::value_ptr(camera_->projectionMatrix()));

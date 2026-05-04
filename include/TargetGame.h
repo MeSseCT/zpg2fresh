@@ -46,15 +46,15 @@ private:
         float totalLifetime = 0.0f;
         float age = 0.0f;
 
-        glm::vec3 points[4];      // control points P0..Pn of polyline path
-        int numPoints = 0;        // number of valid points in 'points'
-        int currentSegment = 0;   // which segment [Pi, Pi+1] we are on
-        float segmentTime = 0.0f; // time spent on current segment
-        float segmentDuration = 1.0f; // time allotted per segment (parametrization)
+        glm::vec3 points[4];      
+        int numPoints = 0;        
+        int currentSegment = 0;   
+        float segmentTime = 0.0f; 
+        float segmentDuration = 1.0f; 
     };
 
     TargetGameConfig config_{};
-    std::vector<Target> targets_; // pooled targets reused across the whole game
+    std::vector<Target> targets_; 
 
     bool initialized_ = false;
     int score_ = 0;

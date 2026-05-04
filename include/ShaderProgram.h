@@ -15,7 +15,6 @@ public:
     bool loadFromFiles(const char* vertexPath, const char* fragmentPath);
     ~ShaderProgram();
 
-    // move-only - prevent accidental double-deletes
     ShaderProgram(ShaderProgram&&) noexcept;
     ShaderProgram& operator=(ShaderProgram&&) noexcept;
     ShaderProgram(const ShaderProgram&) = delete;
@@ -34,7 +33,6 @@ public:
     void send(const std::string& name, float f) const;
     void send(const std::string& name, int i) const;
 
-    // arrays of vec3 (uniform "<name>[0]")
     void sendArray3(const std::string& name, const glm::vec3* data, int count) const;
 
     void fetchCommonUniforms();
@@ -52,10 +50,8 @@ private:
     Camera* camera_ = nullptr;
     std::vector<Light*> lights_;
 
-    // cached locations
     GLint locView_ = -1, locProj_ = -1, locViewPos_ = -1;
 
-    // legacy defaults - old shaders
     glm::vec3 defaultDiffuse_{1.0f, 1.0f, 1.0f};
     glm::vec3 defaultSpecular_{1.0f, 1.0f, 1.0f};
     float attConstant_ = 1.0f, attLinear_ = 0.09f, attQuadratic_ = 0.032f;

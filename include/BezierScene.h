@@ -35,7 +35,7 @@ private:
     BezierSceneConfig cfg_{};
     DrawableObject* vehicle_ = nullptr;
     DrawableObject* ground_ = nullptr;
-    BezierSplineTransform* pathTransform_ = nullptr; // owned by vehicle_
+    BezierSplineTransform* pathTransform_ = nullptr; 
 
     std::vector<glm::vec3> controlPoints_;
     std::vector<DrawableObject*> markers_;

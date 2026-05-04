@@ -80,7 +80,7 @@ GLuint ShaderLoader::link() {
     shaders_.clear();
 
     if (!linked) {
-        glDeleteProgram(pid);   // still need to dispose the program when link failed
+        glDeleteProgram(pid);   
         return 0;
     }
     return pid;

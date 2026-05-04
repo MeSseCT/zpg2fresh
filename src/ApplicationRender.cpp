@@ -29,13 +29,6 @@ void Application::renderScene2Phong(Camera* cam) {
     if (!lightPhong_ || !sphereModel_ || !cam) return;
     setPhongCommon(lightPhong_, cam, light_.position(), glm::vec3(0.25f));
 
-    const float wTest = 500.0f;
-    glm::mat4 customTransform(1.0f);
-    customTransform[3][3] = 20.0f; // m44 = 20
-    lightPhong_->send("useHomTest", 1);
-    lightPhong_->send("w", wTest);
-    lightPhong_->send("customTransform", customTransform);
-
     sphereModel_->bind();
     const float d = 0.60f, s = 0.35f;
     const glm::vec3 col(0.85f, 0.90f, 1.0f);
@@ -49,12 +42,7 @@ void Application::renderScene2Phong(Camera* cam) {
         glDrawArrays(GL_TRIANGLES, 0, sphereModel_->count());
     }
     sphereModel_->unbind();
-
-    lightPhong_->send("useHomTest", 0);
 }
-
-
-
 
 void Application::renderSkybox(Camera* cam) {
     if (!skyboxProg_ || !skyboxModel_ || !skyboxTex_ || !cam) return;
@@ -66,8 +54,7 @@ void Application::renderSkybox(Camera* cam) {
     skyboxProg_->use();
     skyboxProg_->send("viewMatrix", V);
     skyboxProg_->send("projectionMatrix", P);
-    // night tint - cubemap 
-    skyboxProg_->send("skyTint", glm::vec3(0.08f, 0.08f, 0.12f));
+    skyboxProg_->send("skyTint", glm::vec3(0.20f, 0.35f, 0.50f));
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTex_);

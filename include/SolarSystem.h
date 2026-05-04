@@ -9,6 +9,7 @@ class Camera;
 
 struct SolarSystemConfig {
     Model* planetModel = nullptr;
+    Model* loginModel = nullptr;
     ShaderProgram* shader = nullptr;
     Light* light = nullptr;
     Camera* camera = nullptr;
@@ -41,6 +42,7 @@ private:
         float orbitSpeed = 0.0f;
         glm::vec3 color{1.0f, 1.0f, 1.0f};
         GLuint textureId = 0;
+        Model* mesh = nullptr;
         Planet* parent = nullptr;
 
         glm::mat4 modelMatrix{1.0f};
@@ -68,6 +70,7 @@ private:
     Planet neptune_;
 
     Planet moon_;
+    Planet login_;
     Planet phobos_;
     Planet deimos_;
 

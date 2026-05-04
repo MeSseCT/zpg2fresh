@@ -34,9 +34,8 @@ glm::vec3 SceneInteractor::unprojectAtDepth(int px, int py, float depth, Camera*
 }
 
 glm::vec3 SceneInteractor::rayPlaneIntersection(const glm::vec3& ro, const glm::vec3& rd, float planeY) const {
-    // plane: y = planeY, normal (0,1,0)
     const float denom = rd.y;
-    if (std::fabs(denom) < 1e-5f) return ro; // parallel; fallback to origin
+    if (std::fabs(denom) < 1e-5f) return ro; 
     const float t = (planeY - ro.y) / denom;
     return ro + rd * t;
 }
@@ -62,7 +61,8 @@ void SceneInteractor::onMouseButton(int button, int action, int mods,
     if (!window_ || !scene || !camera) return;
     if (action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) return;
 
-    int px, py, fbw, fbh; windowToFramebuffer(x, y, px, py, fbw, fbh);
+    int px, py, fbw, fbh; 
+    windowToFramebuffer(x, y, px, py, fbw, fbh);
     const int ry = (fbh > 0) ? (fbh - 1 - py) : 0;
 
     GLubyte color[4] = {0,0,0,0};
@@ -76,7 +76,6 @@ void SceneInteractor::onMouseButton(int button, int action, int mods,
     std::printf("Clicked pixel %d,%d col=%02hhx%02hhx%02hhx%02hhx depth=%f stencil=%u\n",
                 px, py, color[0], color[1], color[2], color[3], depth, index);
 
-    // alt+click- delete it 
     if ((mods & GLFW_MOD_ALT) && index > 0) {
         const size_t i = static_cast<size_t>(index - 1);
         if (scene->removeObjectByIndex(i)) {
@@ -86,7 +85,6 @@ void SceneInteractor::onMouseButton(int button, int action, int mods,
         return;
     }
 
-    // click on object - select it and create placement template 
     if (index > 0) {
         const size_t i = static_cast<size_t>(index - 1);
         selected_ = scene->objectAt(i);
@@ -94,10 +92,8 @@ void SceneInteractor::onMouseButton(int button, int action, int mods,
             std::printf("Selected object idx=%zu (will place copies on next clicks).\n", i);
             delete prototype_;
             prototype_ = clonePrototype(selected_);
-            // capture orientation+scale (strip translation)
             glm::mat4 base = selected_->composedMatrix();
             base[3] = glm::vec4(0,0,0,1);
-            // stash in prototype_ via a MatrixTransform so we reuse same RS later
             if (prototype_) {
                 prototype_->addTransform(new MatrixTransform(base));
             }
@@ -106,7 +102,6 @@ void SceneInteractor::onMouseButton(int button, int action, int mods,
     }
 
     if (prototype_) {
-        // depth is at far plane, compute ray->plane(y=0) intersection
         glm::vec3 world;
         if (depth >= 0.99999f) {
             const glm::vec4 vp(0.0f, 0.0f, static_cast<float>(fbw), static_cast<float>(fbh));

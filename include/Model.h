@@ -5,7 +5,7 @@
 enum class ModelType {
     PosColor6,
     PosNorm6,
-    PosNormTex8   // obj (pos+norm+uv)
+    PosNormTex8   
 };
 
 class Model {
@@ -21,7 +21,6 @@ public:
     static Model createPosNormTex8(const float* data, size_t bytes);
 
 
-    // load obj
     static Model fromOBJ(const char* name,
                          const char* assetsSubdir = "assets/",
                          bool triangulate = true);

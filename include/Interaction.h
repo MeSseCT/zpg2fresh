@@ -8,12 +8,10 @@ class Scene;
 class Camera;
 class DrawableObject;
 
-// handles stencil picking, unProject and object placement
 class SceneInteractor {
 public:
     void configure(GLFWwindow* win) { window_ = win; }
 
-    //  mouse press- requires current scene + camera
     void onMouseButton(int button, int action, int mods,
                        double x, double y, Scene* scene, Camera* camera);
 
@@ -23,8 +21,8 @@ public:
 
 private:
     GLFWwindow* window_ = nullptr;
-    DrawableObject* selected_ = nullptr; // prototype to place
-    DrawableObject* prototype_ = nullptr; // owned cloned template for placement
+    DrawableObject* selected_ = nullptr; 
+    DrawableObject* prototype_ = nullptr; 
 
     // helpers
     void windowToFramebuffer(double wx, double wy, int& px, int& py, int& fbw, int& fbh) const;

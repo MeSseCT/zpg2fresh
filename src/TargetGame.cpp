@@ -123,9 +123,9 @@ void TargetGameController::spawnTarget() {
             }
         }
     }
-    if (!slot) return; // all targets are currently active -- skip spawn
+    if (!slot) return; 
 
-    slot->active = true;                        // mark target as active so it is updated and pickable
+    slot->active = true;                        
     slot->age = 0.0f;                           
     slot->totalLifetime = lifetimeDist_(rng_);  
     slot->currentSegment = 0;                  
@@ -138,9 +138,9 @@ void TargetGameController::spawnTarget() {
 }
 
 void TargetGameController::randomizePath(Target& t, const glm::vec3& start, float lifetime) {
-    int n = pointCountDist_(rng_); // draw random number of control points (2–4)
-    if (n < 2) n = 2;              // clamp lower bound
-    if (n > 4) n = 4;              // clamp upper bound
+    int n = pointCountDist_(rng_); 
+    if (n < 2) n = 2;              
+    if (n > 4) n = 4;              
 
     t.numPoints = n;               // remember how many points this path uses
     t.points[0] = start; 
@@ -164,14 +164,12 @@ void TargetGameController::updateTarget(Target& t, float dt) {
     t.age += dt;
     t.segmentTime += dt;
 
-    // step through polyline segments when current segment time is exhausted.
     while (t.segmentTime >= t.segmentDuration && t.currentSegment < t.numPoints - 1) {
         t.segmentTime -= t.segmentDuration;
         t.currentSegment++;
     }
 
     if (t.currentSegment >= t.numPoints - 1) {
-        // target reached the end of its path and despawns.
         deactivateTarget(t);
         return;
     }
@@ -180,8 +178,8 @@ void TargetGameController::updateTarget(Target& t, float dt) {
     if (alpha < 0.0f) alpha = 0.0f;
     if (alpha > 1.0f) alpha = 1.0f;
 
-    const glm::vec3& p0 = t.points[t.currentSegment];       // segment start point
-    const glm::vec3& p1 = t.points[t.currentSegment + 1];   // segment end point
+    const glm::vec3& p0 = t.points[t.currentSegment];       
+    const glm::vec3& p1 = t.points[t.currentSegment + 1];   
     glm::vec3 pos = (1.0f - alpha) * p0 + alpha * p1;       // parametric position on current polyline segment
 
     glm::mat4 M(1.0f);
@@ -239,7 +237,6 @@ void TargetGameController::handleMouseButton(int button, int action, int mods,
     const int ry = (fbh > 0) ? (fbh - 1 - py) : 0;
 
     GLuint index = 0;
-    // Use stencil buffer index written during Scene::render().
     glReadBuffer(GL_FRONT);
     glReadPixels(px, ry, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
 

@@ -4,7 +4,7 @@
 void Light::attach(ShaderProgram* sp) {
     if (!sp) return;
     Observable::attach(sp);
-    sp->attachLight(this); // keep shader's light list in sync
+    sp->attachLight(this); 
 }
 
 void Light::detach(ShaderProgram* sp) {

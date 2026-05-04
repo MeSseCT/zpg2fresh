@@ -65,6 +65,16 @@ void SolarSystemController::initialize(const SolarSystemConfig& cfg) {
     moon_.textureId   = cfg_.moonTex;
     moon_.parent      = &earth_;
 
+    login_ = {};
+    login_.name     = "Login";
+    login_.radius      = 0.20f;
+    login_.orbitRadius = 1.40f;
+    login_.spinSpeed   = glm::radians(10.0f);
+    login_.orbitSpeed  = glm::radians(200.0f);
+    login_.color       = glm::vec3(0.8f, 0.8f, 0.85f);
+    login_.parent      = &earth_;
+    login_.mesh        = cfg_.loginModel ? cfg_.loginModel : cfg_.planetModel;
+
     mars_ = {};
     mars_.name        = "Mars";
     mars_.radius      = 0.16f;
@@ -202,6 +212,7 @@ void SolarSystemController::initialize(const SolarSystemConfig& cfg) {
     saturn_.spinAngle  = saturn_.orbitAngle  = 0.0f;
     uranus_.spinAngle  = uranus_.orbitAngle  = 0.0f;
     neptune_.spinAngle = neptune_.orbitAngle = 0.0f;
+    login_.spinAngle = login_.orbitAngle = 0.0f;
 
     update(0.0f);
 }
@@ -217,6 +228,7 @@ void SolarSystemController::advancePlanets(float dt) {
     advance(venus_);
     advance(earth_);
     advance(moon_);
+    advance(login_);
     advance(mars_);
     advance(phobos_);
     advance(deimos_);
@@ -243,7 +255,11 @@ void SolarSystemController::computeMatrices() {
             float c = std::cos(p.orbitAngle);
             float s = std::sin(p.orbitAngle);
             orbitPos = glm::vec3(c * p.orbitRadius, 0.0f, s * p.orbitRadius);
+            
+
+            
         }
+     
 
         glm::vec3 worldPos = parentPos + orbitPos;
 
@@ -259,6 +275,7 @@ void SolarSystemController::computeMatrices() {
     computeMatrix(venus_);
     computeMatrix(earth_);
     computeMatrix(moon_);
+    computeMatrix(login_);
     computeMatrix(mars_);
     computeMatrix(phobos_);
     computeMatrix(deimos_);
@@ -271,6 +288,7 @@ void SolarSystemController::computeMatrices() {
     computeMatrix(saturn_);
     computeMatrix(uranus_);
     computeMatrix(neptune_);
+
 }
 
 void SolarSystemController::update(float dt) {
@@ -293,7 +311,8 @@ void SolarSystemController::setPhongCommon() {
 }
 
 void SolarSystemController::drawBody(const Planet& p) {
-    if (!cfg_.shader || !cfg_.planetModel) return;
+    Model* model = p.mesh ? p.mesh : cfg_.planetModel;
+    if (!cfg_.shader || !model) return;
 
     cfg_.shader->use();
     cfg_.shader->send("modelMatrix", p.modelMatrix);
@@ -312,7 +331,9 @@ void SolarSystemController::drawBody(const Planet& p) {
         cfg_.shader->send("useTexture", 0);
     }
 
-    glDrawArrays(GL_TRIANGLES, 0, cfg_.planetModel->count());
+    model->bind();
+    glDrawArrays(GL_TRIANGLES, 0, model->count());
+    model->unbind();
 
     if (hasValidTex) {
         glBindTexture(GL_TEXTURE_2D, 0);
@@ -328,13 +349,12 @@ void SolarSystemController::render() {
 
     setPhongCommon();
 
-    cfg_.planetModel->bind();
-
     drawBody(sun_);
     drawBody(mercury_);
     drawBody(venus_);
     drawBody(earth_);
     drawBody(moon_);
+    drawBody(login_);
     drawBody(mars_);
     drawBody(phobos_);
     drawBody(deimos_);
@@ -347,6 +367,4 @@ void SolarSystemController::render() {
     drawBody(saturn_);
     drawBody(uranus_);
     drawBody(neptune_);
-
-    cfg_.planetModel->unbind();
 }

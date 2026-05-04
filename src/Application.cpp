@@ -61,12 +61,17 @@ bool Application::init() {
     if (!loadTextures()) return false;
 
     glfwSetWindowUserPointer(window_, this);
-    // Resize callback keeps projection aspect in sync with framebuffer size.
     glfwSetFramebufferSizeCallback(window_, [](GLFWwindow* win, int FBW, int FBH){
-        auto* app = static_cast<Application*>(glfwGetWindowUserPointer(win));
-        glViewport(0, 0, FBW, FBH);
-        float aspect = (FBH>0)? (float)FBW/(float)FBH : 16.f/9.f;
-        app->setAspectForAllScenes(aspect);
+        if (auto* app = static_cast<Application*>(glfwGetWindowUserPointer(win))) {
+            app->onFramebufferResized(FBW, FBH);
+        }
+    });
+    glfwSetWindowSizeCallback(window_, [](GLFWwindow* win, int, int){
+        int fbw, fbh;
+        glfwGetFramebufferSize(win, &fbw, &fbh);
+        if (auto* app = static_cast<Application*>(glfwGetWindowUserPointer(win))) {
+            app->onFramebufferResized(fbw, fbh);
+        }
     });
 
     glfwSetKeyCallback(window_, [](GLFWwindow* win, int key, int, int action, int){
@@ -84,7 +89,6 @@ bool Application::init() {
         }
     });
 
-    // helper for generic picking / placement used in scenes 1–4.
     interactor_.configure(window_);
 
     glfwSetMouseButtonCallback(window_, [](GLFWwindow* win, int button, int action, int mods){
@@ -95,13 +99,10 @@ bool Application::init() {
     });
 
     int fbw, fbh; glfwGetFramebufferSize(window_, &fbw, &fbh);
-    glViewport(0, 0, fbw, fbh);
-    float aspect = (fbh>0)? (float)fbw/(float)fbh : 16.f/9.f;
-    setAspectForAllScenes(aspect);
+    onFramebufferResized(fbw, fbh);
 
     scene2_.getCamera()->setFov(kScene2Fov); 
 
-    // initialize scenes
     initScene1();
     initScene2();
     initForestScene();
@@ -110,7 +111,6 @@ bool Application::init() {
     initBezierScene();
 
 
-    // Default light position
     light_.setPosition({0,0,0});
 
 
@@ -125,6 +125,20 @@ void Application::setAspectForAllScenes(float aspect) {
     scene5_.getCamera()->setAspect(aspect);
     scene6_.getCamera()->setAspect(aspect);
 
+}
+
+void Application::onFramebufferResized(int fbw, int fbh) {
+    const int width = (fbw > 0) ? fbw : 1;
+    const int height = (fbh > 0) ? fbh : 1;
+    glViewport(0, 0, width, height);
+
+    if (width == lastFbWidth_ && height == lastFbHeight_) {
+        return; 
+    }
+    lastFbWidth_ = width;
+    lastFbHeight_ = height;
+    const float aspect = static_cast<float>(width) / static_cast<float>(height);
+    setAspectForAllScenes(aspect);
 }
 
 void Application::initScene1() {
@@ -181,6 +195,7 @@ void Application::initScene4() {
     light_.attach(lightPhongSolar_);
     SolarSystemConfig cfg{};
     cfg.planetModel = planetModel_;
+    cfg.loginModel  = loginModel_;
     cfg.shader = lightPhongSolar_;
     cfg.light = &light_;
     cfg.camera = scene4_.getCamera();
@@ -226,7 +241,6 @@ void Application::initBezierScene() {
     curveCfg.window = window_;
     bezierScene_.initialize(curveCfg);
 
-    // make sure forest shader receives updates from scene6 camera as well
     scene6_.getCamera()->attach(forestProg_);
 }
 
@@ -255,12 +269,11 @@ bool Application::createModels(){
     sphereModel_ = new Model(Model::createPosNorm6(sphere,  sizeof(sphere)));
     treeModel_   = new Model(Model::createPosNorm6(tree,    sizeof(tree)));
     bushModel_   = new Model(Model::createPosNorm6(bushes,  sizeof(bushes)));
-
-    // textured ground plane - pos3+norm3+uv2, stride=8 floats 
     plainModel_  = new Model(Model::createPosNormTex8(plain, sizeof(plain)));
 
     try {
         planetModel_    = new Model(Model::fromOBJ("planet.obj"));
+        loginModel_     = new Model(Model::fromOBJ("login.obj"));
         formulaModel_   = new Model(Model::fromOBJ("formula1.obj"));
         shrekModel_     = new Model(Model::fromOBJ("shrek/shrek.obj"));
         fionaModel_     = new Model(Model::fromOBJ("shrek/fiona.obj"));
@@ -323,6 +336,10 @@ void Application::run(){
     while(!glfwWindowShouldClose(window_)){
         double now=glfwGetTime(); float dt=float(now-last); last=now;
 
+        int fbw = 0, fbh = 0;
+        glfwGetFramebufferSize(window_, &fbw, &fbh);
+        onFramebufferResized(fbw, fbh);
+
         Camera* cam = scene1_.getCamera();
         switch(currentScene_){
             case 1: cam=scene1_.getCamera(); glClearColor(0.08f,0.08f,0.10f,1); break;
@@ -338,14 +355,15 @@ void Application::run(){
             cam->setPosition({0,0,3});
             cam->lookAt({0,0,0});
             if (currentScene_==5) {
-                // scene 5 position camera above ground looking at the play area.
                 cam->setPosition({0.0f, 6.0f, 12.0f});
                 cam->lookAt({0.0f, 0.5f, 0.0f});
             } else if (currentScene_==6) {
                 cam->setPosition({-8.0f, 9.0f, 20.0f});
                 cam->lookAt({0.0f, 0.0f, 0.0f});
+            } else if (currentScene_==3) {
+                cam->setPosition({0.0f, 5.0f, 8.0f}); 
+                cam->lookAt({0.0f, 0.0f, 0.0f});
             }
-            // ensure shared forest shader uses the active scene's camera when toggling between 3 and 6
             if ((currentScene_ == 3 || currentScene_ == 6) && forestProg_) {
                 forestProg_->setCamera(cam);
             }
@@ -367,7 +385,6 @@ void Application::run(){
             renderScene2Phong(cam);
 
         } else if (currentScene_==3) {
-            // renderering skybox first (centered on camera), then clear depth and draw scene
             renderSkybox(cam);
             glClear(GL_DEPTH_BUFFER_BIT);
             forestScene_.render(flashlightOn_);
@@ -410,6 +427,7 @@ void Application::cleanup(){
     delete forestProg_; delete skyboxProg_; delete targetProg_;
     delete triModel_; delete sphereModel_; delete treeModel_; delete bushModel_; delete plainModel_; delete skyboxModel_;
     delete planetModel_; planetModel_ = nullptr;
+    delete loginModel_; loginModel_ = nullptr;
     delete formulaModel_; formulaModel_ = nullptr;
     delete shrekModel_; shrekModel_ = nullptr;
     delete fionaModel_; fionaModel_ = nullptr;

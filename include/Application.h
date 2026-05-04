@@ -36,12 +36,12 @@ private:
 
     void renderScene2Phong(Camera* cam);
     void renderSkybox(Camera* cam);
+    void renderFrame(float dt);
     void setPhongCommon(ShaderProgram* prog, Camera* cam,
                         const glm::vec3& lightPos,
                         const glm::vec3& ambient);
     bool loadTextures();
 
-    // scene initializers
     void initForestScene();
     void initTargetGame();
     void initBezierScene();
@@ -49,10 +49,9 @@ private:
     void initScene2();
     void initScene4();
 
-    // helpers
     void setAspectForAllScenes(float aspect);
+    void onFramebufferResized(int fbw, int fbh);
 
-    // mouse picking/placement
     void handleMouseButton(int button, int action, int mods, double x, double y);
 
     
@@ -69,6 +68,7 @@ private:
 
     Model *triModel_{}, *sphereModel_{}, *treeModel_{}, *bushModel_{}, *plainModel_{};
     Model *planetModel_{}; 
+    Model *loginModel_{};
     Model *shrekModel_{}, *fionaModel_{}, *toiletModel_{}, *monkModel_{}, *skyboxModel_{};
     Model *formulaModel_{}; 
 
@@ -99,6 +99,9 @@ private:
     TargetGameController targetGame_;
     BezierSceneController bezierScene_;
 
-    // Interaction (picking + placement) for scenes 1-4
     SceneInteractor interactor_;
+
+    int lastFbWidth_ = 0;
+    int lastFbHeight_ = 0;
+    bool rendering_ = false;
 };
